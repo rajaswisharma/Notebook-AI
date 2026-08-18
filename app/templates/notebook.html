@@ -1,0 +1,156 @@
+<!-- app/templates/notebook.html -->
+<!-- View a specific notebook with its sources -->
+
+{% extends "base.html" %}
+
+{% block content %}
+<div>
+    <!-- Notebook Header -->
+    <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 2rem;">
+        <div>
+            <h1>{{ notebook.title }}</h1>
+            {% if notebook.description %}
+                <p style="color: #666;">{{ notebook.description }}</p>
+            {% endif %}
+            <p style="color: #888; font-size: 0.9rem;">
+                Created: {{ notebook.created_at.strftime('%Y-%m-%d') }}
+                | Sources: {{ notebook.sources|length }}
+            </p>
+        </div>
+        <div>
+            <a href="{{ url_for('dashboard') }}" class="btn" style="background: #6c757d;">Back to Dashboard</a>
+        </div>
+    </div>
+
+    <!-- Sources Section -->
+    <div class="card">
+        <h3>Sources</h3>
+        {% if notebook.sources %}
+            {% for source in notebook.sources %}
+                <div style="padding: 0.75rem; border-bottom: 1px solid #eee;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <strong>{{ source.title }}</strong>
+                            <span style="color: #888; font-size: 0.9rem; margin-left: 0.5rem;">
+                                ({{ source.source_type }})
+                            </span>
+                            {% if source.source_metadata %}
+                                <span style="color: #666; font-size: 0.8rem; margin-left: 0.5rem; background: #f0f0f0; padding: 0.1rem 0.5rem; border-radius: 4px;">
+                                    {{ source.source_metadata }}
+                                </span>
+                            {% endif %}
+                        </div>
+                        <form method="POST" 
+                              action="{{ url_for('delete_source', notebook_id=notebook.id, source_id=source.id) }}"
+                              style="margin: 0;"
+                              onsubmit="return confirm('Are you sure you want to delete this source?');">
+                            <button type="submit" class="btn" style="background: #dc3545; padding: 0.25rem 0.5rem; font-size: 0.8rem;">Delete</button>
+                        </form>
+                    </div>
+                    {% if source.content %}
+                        <details style="margin-top: 0.5rem;">
+                            <summary style="color: #007bff; cursor: pointer; font-size: 0.9rem;">Preview content</summary>
+                            <div style="background: #f8f9fa; padding: 0.75rem; border-radius: 4px; margin-top: 0.5rem; max-height: 200px; overflow-y: auto; font-size: 0.9rem; white-space: pre-wrap;">
+                                {{ source.content[:1000] }}{% if source.content|length > 1000 %}...{% endif %}
+                            </div>
+                        </details>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        {% else %}
+            <p style="color: #888;">No sources added yet.</p>
+        {% endif %}
+    </div>
+
+    <!-- Add Source Section -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 2rem;">
+        <!-- File Upload -->
+        <div class="card">
+            <h4>Upload File</h4>
+            <form method="POST" 
+                  action="{{ url_for('add_source', notebook_id=notebook.id) }}" 
+                  enctype="multipart/form-data">
+                <input type="file" name="file" accept=".pdf,.txt,.docx" 
+                       style="width: 100%; padding: 0.5rem; margin: 0.5rem 0; border: 1px solid #ddd; border-radius: 4px;">
+                <input type="hidden" name="source_type" value="file">
+                <button type="submit" class="btn" style="width: 100%;">Upload File</button>
+                <p style="font-size: 0.85rem; color: #888; margin-top: 0.5rem;">Supported: PDF, TXT, DOCX</p>
+            </form>
+        </div>
+
+        <!-- URL with Crawling -->
+        <div class="card">
+            <h4>Add URL</h4>
+            <form method="POST" 
+                  action="{{ url_for('add_source', notebook_id=notebook.id) }}">
+                <input type="url" name="url" placeholder="https://example.com" 
+                       style="width: 100%; padding: 0.5rem; margin: 0.5rem 0; border: 1px solid #ddd; border-radius: 4px;">
+                <input type="hidden" name="source_type" value="url">
+                
+                <div style="display: flex; gap: 1rem; margin: 0.5rem 0;">
+                    <div style="flex: 1;">
+                        <label style="font-size: 0.9rem; color: #666;">Crawl Depth:</label>
+                        <select name="crawl_depth" style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 4px;">
+                            <option value="0">Just this page</option>
+                            <option value="1">1 level deep</option>
+                            <option value="2">2 levels deep</option>
+                        </select>
+                    </div>
+                    <div style="flex: 1;">
+                        <label style="font-size: 0.9rem; color: #666;">Max Pages:</label>
+                        <select name="max_pages" style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 4px;">
+                            <option value="1">1 page</option>
+                            <option value="5">5 pages</option>
+                            <option value="10">10 pages</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn" style="width: 100%;">Add URL</button>
+                <p style="font-size: 0.85rem; color: #888; margin-top: 0.5rem;">Crawling stays within the same domain.</p>
+            </form>
+        </div>
+    </div>
+
+    <!-- Chat Interface -->
+    <div class="card" style="margin-top: 2rem; background: #f8f9fa; border: 2px solid #007bff;">
+        <h3>Chat with your Notebook</h3>
+        
+        <div id="chat-area" style="background: white; padding: 1rem; border-radius: 8px; min-height: 100px; margin-bottom: 1rem;">
+            {% if chat_question %}
+                <div style="margin-bottom: 1rem; padding: 0.75rem; background: #e3f2fd; border-radius: 8px; border-left: 4px solid #007bff;">
+                    <strong>You:</strong> {{ chat_question }}
+                </div>
+                
+                <div style="margin-bottom: 1rem; padding: 0.75rem; background: #f5f5f5; border-radius: 8px; border-left: 4px solid #28a745;">
+                    <strong>AI:</strong>
+                    <div style="margin-top: 0.5rem; line-height: 1.6;">{{ chat_answer }}</div>
+                    
+                    {% if chat_sources %}
+                        <div style="margin-top: 0.75rem; padding: 0.5rem; background: #fff3cd; border-radius: 4px; font-size: 0.9rem;">
+                            <strong>Sources:</strong>
+                            <ul style="margin: 0.25rem 0 0 1rem;">
+                                {% for source in chat_sources %}
+                                    <li>{{ source }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    {% endif %}
+                </div>
+            {% else %}
+                <div style="color: #888; text-align: center; padding: 2rem 0;">
+                    <p>Ask a question about your sources</p>
+                </div>
+            {% endif %}
+        </div>
+        
+        <form method="POST" 
+              action="{{ url_for('chat_with_notebook', notebook_id=notebook.id) }}"
+              style="display: flex; gap: 0.5rem;">
+            <input type="text" name="question" placeholder="Ask a question about your sources..."
+                   required style="flex: 1; padding: 0.75rem; border: 2px solid #ddd; border-radius: 8px; font-size: 1rem;">
+            <button type="submit" class="btn" style="padding: 0.75rem 2rem;">Ask</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

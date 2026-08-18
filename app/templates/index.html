@@ -1,0 +1,29 @@
+<!-- app/templates/index.html -->
+<!-- Home/Landing page -->
+
+{% extends "base.html" %}
+
+{% block content %}
+<div style="text-align: center; padding: 4rem 0;">
+    <h1 style="font-size: 3rem; margin-bottom: 1rem;">📓 Notebook AI</h1>
+    <p style="font-size: 1.2rem; color: #666; max-width: 600px; margin: 0 auto 2rem;">
+        Your personal AI research workspace. Create notebooks, upload documents,
+        add web sources, and chat with your own AI assistant.
+    </p>
+    
+    <div style="display: flex; gap: 1rem; justify-content: center;">
+        {% if current_user.is_authenticated %}
+            <a href="{{ url_for('dashboard') }}" class="btn" style="font-size: 1.1rem; padding: 0.75rem 2rem;">
+                Go to Dashboard
+            </a>
+        {% else %}
+            <a href="{{ url_for('register') }}" class="btn" style="font-size: 1.1rem; padding: 0.75rem 2rem;">
+                Get Started
+            </a>
+            <a href="{{ url_for('login') }}" class="btn" style="font-size: 1.1rem; padding: 0.75rem 2rem; background: #6c757d;">
+                Login
+            </a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,28 @@
+# Environment variables (contains API keys!)
+.env
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Virtual environment
+venv/
+
+# Database files
+*.db
+*.sqlite
+
+# Uploaded files
+uploads/
+
+# ChromaDB vector database
+chroma_db/
+
+# IDE files
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db

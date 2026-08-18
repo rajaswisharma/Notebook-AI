@@ -1,0 +1,39 @@
+Handwritten Character Recognition (HCR) is a critical subdomain of computer vision and pattern recognition that focuses on enabling machines to interpret and convert handwritten text into machine-readable formats.
+
+The following machine learning models were compared in this comprehensive study:
+
+1. Support Vector Machine (SVM) - A traditional machine learning model that finds the optimal hyperplane to separate classes. In this study, SVM achieved 37.86% accuracy on the private test set.
+
+2. K-Nearest Neighbors (KNN) - A simple algorithm that classifies based on the majority class of the k nearest neighbors. Achieved 31.52% accuracy.
+
+3. Random Forest (RF) - An ensemble method that combines multiple decision trees for robust classification. Achieved 28.51% accuracy.
+
+4. Custom CNN-Lite - A lightweight convolutional neural network designed for resource-constrained environments. Achieved 71.89% accuracy.
+
+5. ResNet-Lite - A residual neural network variant optimized for low-resolution inputs. Achieved 72.54% accuracy.
+
+6. MobileNetV2-Lite - A mobile-optimized architecture with inverted residual blocks and depthwise separable convolutions. Achieved 63.44% accuracy.
+
+7. EfficientNetB0-Lite - A compound scaling architecture that balances depth, width, and resolution. Achieved 59.71% accuracy.
+
+The best performing model was ResNet-Lite with 72.54% accuracy overall. However, MobileNetV2-Lite achieved the highest accuracy of 77.07% on the private test set when trained with hybrid data (EMNIST + oversampled real data).
+
+The Sim-to-Real gap caused traditional ML models like SVM and Random Forest to drop to approximately 11% accuracy when tested on real-world data. This catastrophic performance collapse highlights the importance of hybrid training strategies.
+
+Hybrid training with tiled oversampling (30x oversampling of private data) successfully bridged the domain gap, improving accuracy by 20-38% for deep learning models.
+
+The study used the EMNIST dataset (697,932 samples) and a custom Private dataset (4,920 samples) collected from 120 volunteers.
+
+All experiments were conducted within the Google Colab Free Tier environment with a strict 12GB RAM limit and 107GB storage.
+
+The research established a 3x3 Cross-Domain Evaluation Matrix to test model generalization across synthetic and real-world data.
+
+Key findings include:
+- The "Case Collapse" phenomenon where similar characters (O/o, C/c, S/s) are confused due to scale normalization
+- Lowercase letters (a-z) present the most significant challenge with accuracy below 85%
+- Digits (0-9) achieved the highest accuracy above 93%
+- Traditional machine learning is obsolete for 62-class alphanumeric HCR
+
+The study recommends the Custom CNN-Lite for edge deployment with 0.77ms latency, and ResNet-Lite for high-precision applications with 1.21ms latency.
+
+Future work includes dynamic augmentation, padding-based resizing to preserve scale, and Vision Transformers.

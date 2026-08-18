@@ -1,0 +1,43 @@
+<!-- app/templates/dashboard.html -->
+<!-- User dashboard showing all notebooks -->
+
+{% extends "base.html" %}
+
+{% block content %}
+<div>
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <h1>My Notebooks</h1>
+        <a href="{{ url_for('create_notebook') }}" class="btn">+ Create Notebook</a>
+    </div>
+
+    {% if notebooks %}
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem;">
+            {% for notebook in notebooks %}
+                <div class="card">
+                    <h3>{{ notebook.title }}</h3>
+                    {% if notebook.description %}
+                        <p style="color: #666;">{{ notebook.description }}</p>
+                    {% endif %}
+                    <p style="color: #888; font-size: 0.9rem;">
+                        Created: {{ notebook.created_at.strftime('%Y-%m-%d') }}
+                    </p>
+                    <p style="color: #888; font-size: 0.9rem;">
+                        Sources: {{ notebook.sources|length }}
+                    </p>
+                    <a href="{{ url_for('view_notebook', notebook_id=notebook.id) }}" class="btn" style="margin-top: 0.5rem; display: inline-block;">
+                        Open
+                    </a>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="card" style="text-align: center; padding: 3rem;">
+            <p style="font-size: 1.2rem;">You don't have any notebooks yet.</p>
+            <p style="color: #666;">Create your first notebook to get started!</p>
+            <a href="{{ url_for('create_notebook') }}" class="btn" style="margin-top: 1rem; display: inline-block;">
+                Create Notebook
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
