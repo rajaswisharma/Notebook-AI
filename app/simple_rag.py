@@ -1,9 +1,11 @@
 # app/simple_rag.py
-# Simple RAG for Notebook AI - Fast and efficient
-# Uses chunking to send only relevant parts of documents
+# Simple RAG for Notebook AI - Fast and efficient with structured answers
 
 import re
 from app.gemini_client import GeminiClient
+
+# Simple cache for answers
+_answer_cache = {}
 
 
 def get_relevant_chunks(content: str, question: str, max_chunks: int = 3, chunk_size: int = 1000):
@@ -77,6 +79,7 @@ def answer_question(question: str, sources) -> dict:
     """
     Answer a question using the notebook's sources.
     Uses chunking to be fast and efficient.
+    Returns structured, detailed answers.
     
     Args:
         question: The user's question
@@ -88,6 +91,12 @@ def answer_question(question: str, sources) -> dict:
             'sources': List of source titles used
         }
     """
+    # Check cache first
+    cache_key = question.lower().strip()
+    if cache_key in _answer_cache:
+        print(f"📦 Using cached answer for: {question}")
+        return _answer_cache[cache_key]
+    
     # Step 1: Build context from all sources
     full_context = ""
     source_titles = []
@@ -100,10 +109,12 @@ def answer_question(question: str, sources) -> dict:
             source_titles.append(source.title)
     
     if not full_context:
-        return {
+        result = {
             'answer': "No content found in the sources.",
             'sources': []
         }
+        _answer_cache[cache_key] = result
+        return result
     
     # Step 2: ALWAYS use chunking for speed
     total_chars = len(full_context)
@@ -121,14 +132,41 @@ def answer_question(question: str, sources) -> dict:
         context = full_context[:1500]
         print(f"   ⚠️ No chunks matched, using first 1500 chars")
     
-    # Step 3: Generate answer using Gemini
+    # Step 3: Enhanced question with formatting instructions
+    enhanced_question = f"""{question}
+
+Please structure your answer with:
+1. Brief introduction (1-2 sentences)
+2. Use **bold** for section headings
+3. Use bullet points (•) for listing items (each on new line)
+4. Blank lines between sections
+5. Specific numbers and details from the context
+
+Example format:
+**Traditional Models:**
+• Model 1 - accuracy details
+• Model 2 - accuracy details
+
+**Deep Learning Models:**
+• Model 3 - accuracy details
+• Model 4 - accuracy details
+
+**Summary:**
+Brief conclusion."""
+
+    # Step 4: Generate answer using Gemini
     try:
         gemini = GeminiClient()
-        answer = gemini.generate_response(question, context)
+        answer = gemini.generate_response(enhanced_question, context)
     except Exception as e:
         answer = f"Error generating response: {str(e)}"
     
-    return {
+    result = {
         'answer': answer,
         'sources': source_titles
     }
+    
+    # Store in cache
+    _answer_cache[cache_key] = result
+    
+    return result

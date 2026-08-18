@@ -414,7 +414,9 @@ def chat_with_notebook(notebook_id):
         flash('No usable content found in sources. Please upload files with text or add valid URLs.', 'warning')
         return redirect(url_for('view_notebook', notebook_id=notebook_id))
     
-    # Use the simple RAG system (no ChromaDB)
+    # Use the simple RAG system
+    from app.simple_rag import answer_question
+    
     print(f"🔍 Question: {question}")
     print(f"📚 Sources: {len(sources)}")
     
